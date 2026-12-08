@@ -24,13 +24,16 @@ Third-party plugin managers—like **Mister Horse Product Manager**—do not unp
 
 ## Quick Install (macOS)
 
-Prerequisite: Xcode Command Line Tools (`swiftc`). If not installed yet:
+Zero prerequisites (`git` and Xcode Command Line Tools are not required). Downloads the verified Universal Binary (`arm64` + `x86_64`) from [GitHub Releases](https://github.com/IramMcFly/animation-bridge/releases):
 
 ```bash
-xcode-select --install
+curl -fsSL https://raw.githubusercontent.com/IramMcFly/animation-bridge/main/install.sh | bash
 ```
 
-Clone and run the installer:
+<details>
+<summary>Build from source &amp; clean uninstall</summary>
+
+Requires Xcode Command Line Tools (`xcode-select --install`):
 
 ```bash
 git clone https://github.com/IramMcFly/animation-bridge.git animation-bridge
@@ -38,10 +41,7 @@ cd animation-bridge
 ./install.sh
 ```
 
-`install.sh` builds the release binary, runs all 8 self-tests, installs the `UnifiedPluginInstallerAgent.app` shim (asks for `sudo`), and links `/usr/local/bin/animation-bridge`.
-
-<details>
-<summary>Manual install &amp; clean uninstall</summary>
+Or manually:
 
 ```bash
 make build
@@ -57,6 +57,17 @@ sudo make uninstall
 ```
 
 </details>
+
+---
+
+## Publishing a Release
+
+GitHub Actions ([`.github/workflows/release.yml`](.github/workflows/release.yml)) automatically builds the `arm64` + `x86_64` Universal Binary, runs all 8 tests, and attaches `animation-bridge-macos-universal.tar.gz` + `SHA256SUMS.txt` whenever you push a version tag:
+
+```bash
+git tag -a v1.0.1 -m "Release v1.0.1"
+git push origin v1.0.1
+```
 
 ---
 
@@ -124,7 +135,7 @@ Mister Horse Product Manager / CLI
 
 - **Zip-slip protection:** Inspects every archive entry with `unzip -Z1` before extracting; rejects absolute paths, NUL bytes, and `..` traversal.
 - **Symlink escape protection:** Resolves every symlink inside staging and rejects targets outside the staging root.
-- **Atomic writes:** Updates `PluginsInfo/v1/*.json` and the UPIA binary via temp file + `replaceItemAt`. Corrupt JSON files are backed up (`.bak.<timestamp>`) instead of silently discarded.
+- **Atomic writes:** Updates `PluginsInfo/v1/*.json` via temporary file + `replaceItemAt`. Corrupt JSON files are backed up (`.bak.<timestamp>`) instead of silently discarded.
 - **Safe uninstall:** `bridge uninstall` checks `CFBundleIdentifier == com.animationbridge.upia` in `Info.plist` and refuses to delete an official Adobe UPIA bundle.
 
 ---

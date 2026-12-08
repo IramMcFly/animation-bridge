@@ -1,6 +1,7 @@
 export type Locale = 'en' | 'es';
 
 export const REPO_URL = 'https://github.com/IramMcFly/animation-bridge';
+export const RELEASES_URL = 'https://github.com/IramMcFly/animation-bridge/releases';
 export const SOURCE_URL = 'https://github.com/IramMcFly/animation-bridge/blob/main/Sources/Installer.swift';
 
 export interface SiteCopy {
@@ -26,6 +27,7 @@ export interface SiteCopy {
     copiedLabel: string;
     githubCta: string;
     sourceCta: string;
+    releasesCta: string;
     imageAlt: string;
     imageCaption: string;
   };
@@ -83,11 +85,12 @@ export const copy: Record<Locale, SiteCopy> = {
       lead:
         'Third-party installers like Mister Horse Product Manager rely on Adobe’s UnifiedPluginInstallerAgent (UPIA) to unpack .ccx files. When Creative Cloud is missing or incompatible, updates stall on old CEP builds. Animation Bridge fills that single path with a compiled Swift binary.',
       specs: 'Swift arm64 · 207 KB · macOS · UXP (.ccx) & CEP (.zxp)',
-      installCmd: 'git clone https://github.com/IramMcFly/animation-bridge.git animation-bridge && cd animation-bridge && ./install.sh',
+      installCmd: 'curl -fsSL https://raw.githubusercontent.com/IramMcFly/animation-bridge/main/install.sh | bash',
       copyLabel: 'Copy',
       copiedLabel: 'Copied',
       githubCta: 'Open on GitHub',
       sourceCta: 'Inspect Swift source',
+      releasesCta: 'Releases',
       imageAlt: 'Daylight video editing desk with MacBook Pro displaying a multi-track Premiere-style timeline and motion presets',
       imageCaption: 'Fig. 01 — Premiere Pro 2026 loads UXP plugins directly from PluginsInfo/v1/premierepro.json.',
     },
@@ -115,8 +118,8 @@ export const copy: Record<Locale, SiteCopy> = {
       steps: [
         {
           num: '01',
-          title: 'Build and run self-tests',
-          detail: 'Run ./install.sh with Xcode Command Line Tools installed. The script compiles Swift with -O and verifies 8 extraction and registry tests.',
+          title: 'Download or compile',
+          detail: 'Run the one-line installer. It downloads the verified Universal macOS binary from GitHub Releases with zero Xcode tools required, or compiles locally inside a cloned repo.',
         },
         {
           num: '02',
@@ -138,7 +141,7 @@ export const copy: Record<Locale, SiteCopy> = {
     reference: {
       cliHeading: 'CLI specification',
       commands: [
-        { cmd: './install.sh', desc: 'Compile Swift binary, run 8 tests, and install UPIA shim' },
+        { cmd: 'curl -fsSL https://raw.githubusercontent.com/IramMcFly/animation-bridge/main/install.sh | bash', desc: 'Download verified Universal Binary and install UPIA shim' },
         { cmd: 'animation-bridge --install <pkg.ccx|pkg.zxp>', desc: 'Validate, unpack, and register UXP or CEP plugin' },
         { cmd: 'animation-bridge --list all', desc: 'List installed UXP and CEP extensions across scopes' },
         { cmd: 'animation-bridge --remove <id|name|pkg>', desc: 'Remove plugin directory and clean JSON registry' },
@@ -192,11 +195,12 @@ export const copy: Record<Locale, SiteCopy> = {
       lead:
         'Gestores como Mister Horse Product Manager dependen de UnifiedPluginInstallerAgent (UPIA) de Adobe para descomprimir paquetes .ccx. Cuando Creative Cloud falta o es incompatible, las actualizaciones quedan atoradas en versiones CEP antiguas. Animation Bridge ocupa esa ruta exacta con un binario nativo en Swift.',
       specs: 'Swift arm64 · 207 KB · macOS · UXP (.ccx) y CEP (.zxp)',
-      installCmd: 'git clone https://github.com/IramMcFly/animation-bridge.git animation-bridge && cd animation-bridge && ./install.sh',
+      installCmd: 'curl -fsSL https://raw.githubusercontent.com/IramMcFly/animation-bridge/main/install.sh | bash',
       copyLabel: 'Copiar',
       copiedLabel: 'Copiado',
       githubCta: 'Abrir en GitHub',
       sourceCta: 'Revisar código Swift',
+      releasesCta: 'Releases',
       imageAlt: 'Escritorio de edición con luz de día y MacBook Pro mostrando timeline multipista estilo Premiere Pro y presets de movimiento',
       imageCaption: 'Fig. 01 — Premiere Pro 2026 carga plugins UXP directo desde PluginsInfo/v1/premierepro.json.',
     },
@@ -224,8 +228,8 @@ export const copy: Record<Locale, SiteCopy> = {
       steps: [
         {
           num: '01',
-          title: 'Compila y valida',
-          detail: 'Ejecuta ./install.sh con Xcode Command Line Tools instalado. Compila en Swift con -O y corre las 8 pruebas automáticas.',
+          title: 'Descarga o compila',
+          detail: 'Ejecuta el instalador en una línea. Baja el binario Universal verificado desde GitHub Releases sin necesitar Xcode, o compila localmente si clonaste el repo.',
         },
         {
           num: '02',
@@ -247,7 +251,7 @@ export const copy: Record<Locale, SiteCopy> = {
     reference: {
       cliHeading: 'Especificación CLI',
       commands: [
-        { cmd: './install.sh', desc: 'Compila binario Swift, corre 8 pruebas e instala el shim UPIA' },
+        { cmd: 'curl -fsSL https://raw.githubusercontent.com/IramMcFly/animation-bridge/main/install.sh | bash', desc: 'Descarga binario Universal verificado e instala el shim UPIA' },
         { cmd: 'animation-bridge --install <pkg.ccx|pkg.zxp>', desc: 'Valida, descomprime y registra cualquier plugin UXP o CEP' },
         { cmd: 'animation-bridge --list all', desc: 'Lista extensiones UXP y CEP instaladas en usuario y sistema' },
         { cmd: 'animation-bridge --remove <id|nombre|pkg>', desc: 'Borra archivos del plugin y limpia el registro JSON' },
