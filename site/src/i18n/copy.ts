@@ -6,43 +6,52 @@ export interface SiteCopy {
     description: string;
   };
   nav: {
-    installCta: string;
+    how: string;
+    install: string;
+    cli: string;
     switchLabel: string;
     switchHref: string;
     switchTarget: Locale;
   };
   hero: {
-    eyebrow: string;
-    title: string;
-    tagline: string;
-    pills: string[];
+    headline: string;
+    lead: string;
+    specs: string;
     installCmd: string;
     copyLabel: string;
     copiedLabel: string;
+    imageAlt: string;
+    imageCaption: string;
   };
-  compare: {
+  architecture: {
     heading: string;
-    beforeLabel: string;
-    beforeText: string;
-    afterLabel: string;
-    afterText: string;
+    intro: string;
+    diagramAlt: string;
+    diagramCaption: string;
+    uxpTitle: string;
+    uxpBody: string;
+    uxpPath: string;
+    cepTitle: string;
+    cepBody: string;
+    cepPath: string;
+    contractNote: string;
   };
-  how: {
+  setup: {
     heading: string;
-    steps: { num: string; title: string; body: string }[];
+    suiteAlt: string;
+    suiteCaption: string;
+    steps: { num: string; title: string; detail: string }[];
   };
-  usage: {
-    heading: string;
+  reference: {
+    cliHeading: string;
     commands: { cmd: string; desc: string }[];
-  };
-  safety: {
-    heading: string;
-    cards: { title: string; body: string }[];
+    safetyHeading: string;
+    safetyItems: { label: string; detail: string }[];
   };
   footer: {
     sealPrefix: string;
     sealStudio: string;
-    license: string;
+    colophon: string;
   };
 }
 
@@ -51,178 +60,210 @@ export const copy: Record<Locale, SiteCopy> = {
     meta: {
       title: 'Animation Bridge — Native macOS UPIA Shim & Plugin Installer',
       description:
-        'Install Adobe UXP (.ccx) and CEP (.zxp) plugins like Mister Horse Premiere Composer without Adobe Creative Cloud Desktop.',
+        'Install Premiere Pro UXP (.ccx) and CEP (.zxp) plugins from Mister Horse Product Manager or CLI without Creative Cloud Desktop.',
     },
     nav: {
-      installCta: 'Quick Install',
+      how: 'Architecture',
+      install: 'Install',
+      cli: 'CLI',
       switchLabel: 'ES',
       switchHref: '/es/',
       switchTarget: 'es',
     },
     hero: {
-      eyebrow: 'macOS Native UPIA Bridge',
-      title: 'Animation Bridge',
-      tagline:
-        'No Creative Cloud Desktop. One ~200 KB Swift binary that handles Adobe UPIA calls and installs .ccx and .zxp plugins cleanly.',
-      pills: ['~200 KB Swift', 'Zero Dependencies', 'UXP (.ccx) + CEP (.zxp)', 'macOS arm64 / x86_64'],
+      headline: 'Install Premiere plugins without Creative Cloud.',
+      lead:
+        'Third-party installers like Mister Horse Product Manager rely on Adobe’s UnifiedPluginInstallerAgent (UPIA) to unpack .ccx files. When Creative Cloud is missing or incompatible, updates stall on old CEP builds. Animation Bridge fills that single path with a compiled Swift binary.',
+      specs: 'Swift arm64 · 207 KB · macOS · UXP (.ccx) & CEP (.zxp)',
       installCmd: 'git clone <repo-url> animation-bridge && cd animation-bridge && ./install.sh',
       copyLabel: 'Copy',
       copiedLabel: 'Copied',
+      imageAlt: 'Daylight video editing desk with MacBook Pro displaying a multi-track Premiere-style timeline and motion presets',
+      imageCaption: 'Fig. 01 — Premiere Pro 2026 loads UXP plugins directly from PluginsInfo/v1/premierepro.json.',
     },
-    compare: {
-      heading: 'Why it exists',
-      beforeLabel: 'Before',
-      beforeText:
-        'Plugin managers like Mister Horse shell out to Adobe UnifiedPluginInstallerAgent (UPIA). Without Creative Cloud Desktop installed, updates fail and Premiere Pro stays stuck on legacy CEP builds.',
-      afterLabel: 'After',
-      afterText:
-        'Animation Bridge drops into Adobe’s exact UPIA bundle path. Product managers call it transparently, packages unpack safely, and Premiere Pro 2026 loads the latest UXP build.',
+    architecture: {
+      heading: 'Two package formats, one native shim',
+      intro:
+        'Animation Bridge occupies Adobe’s UPIA bundle location under /Library/Application Support/Adobe/Adobe Desktop Common/RemoteComponents/UPI/ and routes each package to its host registry.',
+      diagramAlt: 'Isometric diagram of modular plugin packages routed through a brushed aluminum bridge into a video timeline',
+      diagramCaption: 'Fig. 02 — Package validation, extraction, and host registration flow.',
+      uxpTitle: 'UXP packages (.ccx)',
+      uxpBody:
+        'Reads manifest.json, replaces older <id>_* directories under Plugins/External, and writes an unescaped UTF-8 entry into PluginsInfo/v1/<host>.json.',
+      uxpPath: '~/Library/Application Support/Adobe/UXP/Plugins/External/<id>_<version>',
+      cepTitle: 'CEP extensions (.zxp)',
+      cepBody:
+        'Reads CSXS/manifest.xml to extract ExtensionBundleId and deploys the bundle directly into Adobe’s CEP extensions directory.',
+      cepPath: '~/Library/Application Support/Adobe/CEP/extensions/<bundleId>',
+      contractNote:
+        'UPIA stdout contract: prints Installation Successful or Removal Successful with exit 0 and omits status = on success; returns status = -406 only on missing removal targets.',
     },
-    how: {
-      heading: 'How it works',
+    setup: {
+      heading: 'Setup on macOS',
+      suiteAlt: 'Overhead daylight view of a macOS video editing desk with laptop timeline scopes, rotary dial, and external SSD',
+      suiteCaption: 'Fig. 03 — Local CLI shim and logs require no Creative Cloud background services.',
       steps: [
         {
           num: '01',
-          title: 'Intercepts UPIA calls',
-          body: 'Installs a lightweight UnifiedPluginInstallerAgent.app shim under /Library/Application Support/Adobe/... matching Adobe’s CLI flags and stdout contract.',
+          title: 'Build and run self-tests',
+          detail: 'Run ./install.sh with Xcode Command Line Tools installed. The script compiles Swift with -O and verifies 8 extraction and registry tests.',
         },
         {
           num: '02',
-          title: 'Validates & unpacks',
-          body: 'Inspects archive headers with unzip -Z1 before extraction, rejects zip-slip paths and escaping symlinks, and detects UXP or CEP manifests automatically.',
+          title: 'Install the UPIA bundle',
+          detail: 'Grants sudo once to write UnifiedPluginInstallerAgent.app and link /usr/local/bin/animation-bridge.',
         },
         {
           num: '03',
-          title: 'Registers atomically',
-          body: 'Places UXP files into Plugins/External and atomically updates PluginsInfo/v1/<host>.json, or deploys CEP extensions directly to CEP/extensions/.',
+          title: 'Update inside Mister Horse or CLI',
+          detail: 'Click Install or Update in Mister Horse Product Manager, or pass any .ccx/.zxp file directly to animation-bridge --install.',
+        },
+        {
+          num: '04',
+          title: 'Open Premiere Pro',
+          detail: 'Verify with animation-bridge --list all. If an unsigned third-party UXP panel stays hidden, enable Developer Mode in Premiere Pro Plugin preferences.',
         },
       ],
     },
-    usage: {
-      heading: 'CLI Reference',
+    reference: {
+      cliHeading: 'CLI specification',
       commands: [
-        { cmd: './install.sh', desc: 'Build, run self-tests, and install the UPIA shim (macOS)' },
-        { cmd: 'animation-bridge --install <pkg.ccx|pkg.zxp>', desc: 'Unpack and register any UXP or CEP plugin' },
-        { cmd: 'animation-bridge --list all', desc: 'List all installed UXP and CEP extensions' },
-        { cmd: 'animation-bridge --remove <id|name>', desc: 'Uninstall plugin files and clean JSON registry' },
-        { cmd: 'animation-bridge bridge status', desc: 'Verify shim bundle, symlink, and installed plugin counts' },
-        { cmd: 'sudo make uninstall', desc: 'Safely remove only if owned by com.animationbridge.upia' },
+        { cmd: './install.sh', desc: 'Compile Swift binary, run 8 tests, and install UPIA shim' },
+        { cmd: 'animation-bridge --install <pkg.ccx|pkg.zxp>', desc: 'Validate, unpack, and register UXP or CEP plugin' },
+        { cmd: 'animation-bridge --list all', desc: 'List installed UXP and CEP extensions across scopes' },
+        { cmd: 'animation-bridge --remove <id|name|pkg>', desc: 'Remove plugin directory and clean JSON registry' },
+        { cmd: 'animation-bridge bridge status', desc: 'Check shim bundle ownership, symlink, and counts' },
+        { cmd: 'sudo make uninstall', desc: 'Remove shim safely (checks CFBundleIdentifier first)' },
       ],
-    },
-    safety: {
-      heading: 'Safety & Guarantees',
-      cards: [
+      safetyHeading: 'Safety checks',
+      safetyItems: [
         {
-          title: 'Zip-slip Guard',
-          body: 'Rejects absolute paths, NUL bytes, and .. traversal entries before a single file hits disk.',
+          label: 'Pre-extract zip-slip gate',
+          detail: 'Runs /usr/bin/unzip -Z1 first and rejects /, NUL bytes, or .. traversal segments before writing to disk.',
         },
         {
-          title: 'Symlink Containment',
-          body: 'Resolves extracted symbolic links and blocks any target pointing outside the staging directory.',
+          label: 'Symlink containment',
+          detail: 'Resolves symbolic links after unpacking and aborts if any target escapes the staging directory.',
         },
         {
-          title: 'Atomic Registry Writes',
-          body: 'Updates PluginsInfo/v1/*.json via temporary staging and replaceItemAt, backing up corrupt files.',
+          label: 'Atomic JSON updates',
+          detail: 'Writes PluginsInfo/v1/*.json via temporary file + replaceItemAt, backing up corrupt JSON files to .bak.',
         },
         {
-          title: 'Ownership-checked Uninstall',
-          body: 'Verifies CFBundleIdentifier == com.animationbridge.upia before touching the UPIA bundle.',
+          label: 'Scoped uninstall',
+          detail: 'bridge uninstall checks CFBundleIdentifier == com.animationbridge.upia so an official Adobe UPIA bundle is never deleted.',
         },
       ],
     },
     footer: {
-      sealPrefix: 'Crafted by',
+      sealPrefix: 'Published by',
       sealStudio: 'iram McFly Studios',
-      license: 'MIT License · Logs: ~/Library/Logs/AnimationBridge/bridge.log',
+      colophon: 'MIT License · Invocation log: ~/Library/Logs/AnimationBridge/bridge.log',
     },
   },
   es: {
     meta: {
-      title: 'Animation Bridge — Bridge UPIA nativo e instalador CCX/ZXP para macOS',
+      title: 'Animation Bridge — Shim UPIA nativo e instalador CCX/ZXP para macOS',
       description:
-        'Instala plugins Adobe UXP (.ccx) y CEP (.zxp) como Mister Horse Premiere Composer sin instalar Adobe Creative Cloud Desktop.',
+        'Instala plugins UXP (.ccx) y CEP (.zxp) para Premiere Pro desde Mister Horse Product Manager o CLI sin Creative Cloud Desktop.',
     },
     nav: {
-      installCta: 'Instalación rápida',
+      how: 'Arquitectura',
+      install: 'Instalar',
+      cli: 'CLI',
       switchLabel: 'EN',
       switchHref: '/',
       switchTarget: 'en',
     },
     hero: {
-      eyebrow: 'Bridge UPIA nativo para macOS',
-      title: 'Animation Bridge',
-      tagline:
-        'Sin Creative Cloud Desktop. Un binario nativo en Swift (~200 KB) que responde llamadas UPIA e instala paquetes .ccx y .zxp de forma limpia.',
-      pills: ['~200 KB Swift', 'Cero dependencias', 'UXP (.ccx) + CEP (.zxp)', 'macOS arm64 / x86_64'],
+      headline: 'Instala plugins de Premiere sin Creative Cloud.',
+      lead:
+        'Gestores como Mister Horse Product Manager dependen de UnifiedPluginInstallerAgent (UPIA) de Adobe para descomprimir paquetes .ccx. Cuando Creative Cloud falta o es incompatible, las actualizaciones quedan atoradas en versiones CEP antiguas. Animation Bridge ocupa esa ruta exacta con un binario nativo en Swift.',
+      specs: 'Swift arm64 · 207 KB · macOS · UXP (.ccx) y CEP (.zxp)',
       installCmd: 'git clone <repo-url> animation-bridge && cd animation-bridge && ./install.sh',
       copyLabel: 'Copiar',
       copiedLabel: 'Copiado',
+      imageAlt: 'Escritorio de edición con luz de día y MacBook Pro mostrando timeline multipista estilo Premiere Pro y presets de movimiento',
+      imageCaption: 'Fig. 01 — Premiere Pro 2026 carga plugins UXP directo desde PluginsInfo/v1/premierepro.json.',
     },
-    compare: {
-      heading: 'Por qué existe',
-      beforeLabel: 'Antes',
-      beforeText:
-        'Gestores como Mister Horse llaman a Adobe UnifiedPluginInstallerAgent (UPIA). Sin Creative Cloud Desktop instalado o compatible, las actualizaciones fallan y Premiere queda atorado en CEP antiguo.',
-      afterLabel: 'Después',
-      afterText:
-        'Animation Bridge ocupa la ruta exacta de UPIA en macOS. El gestor lo invoca de forma transparente, descomprime con seguridad y Premiere Pro 2026 carga la versión UXP más reciente.',
+    architecture: {
+      heading: 'Dos formatos de paquete, un solo shim nativo',
+      intro:
+        'Animation Bridge se instala en la ruta oficial de UPIA bajo /Library/Application Support/Adobe/Adobe Desktop Common/RemoteComponents/UPI/ y dirige cada paquete a su registro correspondiente.',
+      diagramAlt: 'Diagrama técnico isométrico de paquetes de plugins pasando por un puente de aluminio hacia un timeline de video',
+      diagramCaption: 'Fig. 02 — Flujo de validación, descompresión y registro por host.',
+      uxpTitle: 'Paquetes UXP (.ccx)',
+      uxpBody:
+        'Lee manifest.json, limpia carpetas <id>_* previas en Plugins/External y escribe la entrada UTF-8 sin barras escapadas en PluginsInfo/v1/<host>.json.',
+      uxpPath: '~/Library/Application Support/Adobe/UXP/Plugins/External/<id>_<version>',
+      cepTitle: 'Extensiones CEP (.zxp)',
+      cepBody:
+        'Lee CSXS/manifest.xml para obtener ExtensionBundleId y despliega la extensión directo en la carpeta CEP/extensions de Adobe.',
+      cepPath: '~/Library/Application Support/Adobe/CEP/extensions/<bundleId>',
+      contractNote:
+        'Contrato stdout de UPIA: imprime Installation Successful o Removal Successful con salida 0 sin línea status =; solo devuelve status = -406 si el plugin a borrar no existe.',
     },
-    how: {
-      heading: 'Cómo funciona',
+    setup: {
+      heading: 'Instalación en macOS',
+      suiteAlt: 'Vista cenital con luz natural de estación de edición en macOS con scopes de color, dial rotatorio y SSD externo',
+      suiteCaption: 'Fig. 03 — El shim local y sus logs funcionan sin procesos en segundo plano de Creative Cloud.',
       steps: [
         {
           num: '01',
-          title: 'Intercepta llamadas UPIA',
-          body: 'Instala el shim UnifiedPluginInstallerAgent.app en /Library/Application Support/Adobe/... respetando flags y salida estándar que espera Adobe.',
+          title: 'Compila y valida',
+          detail: 'Ejecuta ./install.sh con Xcode Command Line Tools instalado. Compila en Swift con -O y corre las 8 pruebas automáticas.',
         },
         {
           num: '02',
-          title: 'Valida y descomprime',
-          body: 'Inspecciona el archivo con unzip -Z1 antes de extraer, bloquea rutas zip-slip o symlinks externos y detecta manifiestos UXP o CEP automáticamente.',
+          title: 'Instala el bundle UPIA',
+          detail: 'Pide sudo una vez para instalar UnifiedPluginInstallerAgent.app y crear el enlace /usr/local/bin/animation-bridge.',
         },
         {
           num: '03',
-          title: 'Registra de forma atómica',
-          body: 'Coloca UXP en Plugins/External y actualiza PluginsInfo/v1/<host>.json sin corrupción, o despliega extensiones CEP directo en CEP/extensions/.',
+          title: 'Actualiza desde Mister Horse o CLI',
+          detail: 'Da clic en Instalar o Actualizar dentro de Mister Horse Product Manager, o pasa cualquier .ccx/.zxp a animation-bridge --install.',
+        },
+        {
+          num: '04',
+          title: 'Abre Premiere Pro',
+          detail: 'Comprueba con animation-bridge --list all. Si un panel UXP externo sin firma no aparece, activa Developer Mode en preferencias de plugins de Premiere.',
         },
       ],
     },
-    usage: {
-      heading: 'Uso por CLI',
+    reference: {
+      cliHeading: 'Especificación CLI',
       commands: [
-        { cmd: './install.sh', desc: 'Compila, corre pruebas e instala el shim UPIA (macOS)' },
-        { cmd: 'animation-bridge --install <pkg.ccx|pkg.zxp>', desc: 'Descomprime y registra cualquier plugin UXP o CEP' },
-        { cmd: 'animation-bridge --list all', desc: 'Lista todos los plugins UXP y CEP instalados' },
-        { cmd: 'animation-bridge --remove <id|nombre>', desc: 'Desinstala archivos y limpia el registro JSON' },
-        { cmd: 'animation-bridge bridge status', desc: 'Verifica estado del shim, symlink y conteo de plugins' },
+        { cmd: './install.sh', desc: 'Compila binario Swift, corre 8 pruebas e instala el shim UPIA' },
+        { cmd: 'animation-bridge --install <pkg.ccx|pkg.zxp>', desc: 'Valida, descomprime y registra cualquier plugin UXP o CEP' },
+        { cmd: 'animation-bridge --list all', desc: 'Lista extensiones UXP y CEP instaladas en usuario y sistema' },
+        { cmd: 'animation-bridge --remove <id|nombre|pkg>', desc: 'Borra archivos del plugin y limpia el registro JSON' },
+        { cmd: 'animation-bridge bridge status', desc: 'Verifica estado del bundle, symlink y conteo de plugins' },
         { cmd: 'sudo make uninstall', desc: 'Desinstala solo si el bundle pertenece a com.animationbridge.upia' },
       ],
-    },
-    safety: {
-      heading: 'Seguridad y garantías',
-      cards: [
+      safetyHeading: 'Controles de seguridad',
+      safetyItems: [
         {
-          title: 'Protección Zip-slip',
-          body: 'Rechaza rutas absolutas, bytes NUL y saltos .. antes de escribir un solo archivo en disco.',
+          label: 'Filtro zip-slip previo',
+          detail: 'Ejecuta /usr/bin/unzip -Z1 antes de extraer y rechaza rutas con /, bytes NUL o saltos .. fuera del paquete.',
         },
         {
-          title: 'Control de Symlinks',
-          body: 'Resuelve enlaces simbólicos tras descomprimir y bloquea cualquier destino fuera del directorio temporal.',
+          label: 'Contención de symlinks',
+          detail: 'Resuelve enlaces simbólicos tras descomprimir y aborta si alguno apunta fuera del directorio temporal.',
         },
         {
-          title: 'Escritura atómica',
-          body: 'Actualiza PluginsInfo/v1/*.json vía archivo temporal y replaceItemAt, respaldando JSON corruptos.',
+          label: 'Escritura JSON atómica',
+          detail: 'Actualiza PluginsInfo/v1/*.json con archivo temporal + replaceItemAt y respalda archivos corruptos en .bak.',
         },
         {
-          title: 'Desinstalación segura',
-          body: 'Verifica CFBundleIdentifier == com.animationbridge.upia antes de borrar el bundle UPIA.',
+          label: 'Desinstalación verificada',
+          detail: 'bridge uninstall valida CFBundleIdentifier == com.animationbridge.upia para nunca borrar un UPIA oficial de Adobe.',
         },
       ],
     },
     footer: {
-      sealPrefix: 'Creado por',
+      sealPrefix: 'Publicado por',
       sealStudio: 'iram McFly Studios',
-      license: 'Licencia MIT · Logs: ~/Library/Logs/AnimationBridge/bridge.log',
+      colophon: 'Licencia MIT · Log de llamadas: ~/Library/Logs/AnimationBridge/bridge.log',
     },
   },
 };
