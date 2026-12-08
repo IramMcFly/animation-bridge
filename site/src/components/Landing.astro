@@ -1,0 +1,528 @@
+---
+import { copy, type Locale } from '../i18n/copy';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = copy[locale];
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t.meta.title}</title>
+    <meta name="description" content={t.meta.description} />
+    <script is:inline define:vars={{ locale }}>
+      (() => {
+        try {
+          const saved = localStorage.getItem('ab-lang');
+          if (saved === 'es' || saved === 'en') {
+            if (saved !== locale) {
+              window.location.replace(saved === 'es' ? '/es/' : '/');
+            }
+            return;
+          }
+          if (locale === 'en') {
+            const langs = navigator.languages && navigator.languages.length
+              ? navigator.languages
+              : [navigator.language || 'en'];
+            const firstMatch = langs.find((l) => {
+              const code = String(l).toLowerCase();
+              return code.startsWith('es') || code.startsWith('en');
+            });
+            if (firstMatch && firstMatch.toLowerCase().startsWith('es')) {
+              window.location.replace('/es/');
+            }
+          }
+        } catch {
+          // Ignore storage/navigator access restrictions.
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="brand" href={locale === 'es' ? '/es/' : '/'}>
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>Animation Bridge</span>
+        </a>
+        <nav class="nav-actions">
+          <a class="nav-link" href="#install">{t.nav.installCta}</a>
+          <a
+            class="lang-btn"
+            href={t.nav.switchHref}
+            data-target-lang={t.nav.switchTarget}
+          >
+            {t.nav.switchLabel}
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="hero">
+        <span class="eyebrow">{t.hero.eyebrow}</span>
+        <h1>{t.hero.title}</h1>
+        <p class="tagline">{t.hero.tagline}</p>
+
+        <ul class="pills" aria-label="Specs">
+          {t.hero.pills.map((pill) => (
+            <li>{pill}</li>
+          ))}
+        </ul>
+
+        <div id="install" class="cmd-box">
+          <code>{t.hero.installCmd}</code>
+          <button
+            type="button"
+            class="copy-btn"
+            data-cmd={t.hero.installCmd}
+            data-copy={t.hero.copyLabel}
+            data-copied={t.hero.copiedLabel}
+          >
+            {t.hero.copyLabel}
+          </button>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>{t.compare.heading}</h2>
+        <div class="grid-2">
+          <article class="card card-muted">
+            <span class="card-kicker">{t.compare.beforeLabel}</span>
+            <p>{t.compare.beforeText}</p>
+          </article>
+          <article class="card card-accent">
+            <span class="card-kicker kicker-accent">{t.compare.afterLabel}</span>
+            <p>{t.compare.afterText}</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>{t.how.heading}</h2>
+        <div class="grid-3">
+          {t.how.steps.map((step) => (
+            <article class="card">
+              <span class="step-num">{step.num}</span>
+              <h3>{step.title}</h3>
+              <p>{step.body}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>{t.usage.heading}</h2>
+        <div class="cmd-table">
+          {t.usage.commands.map((item) => (
+            <div class="cmd-row">
+              <code>{item.cmd}</code>
+              <span>{item.desc}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>{t.safety.heading}</h2>
+        <div class="grid-2">
+          {t.safety.cards.map((card) => (
+            <article class="card">
+              <h3>{card.title}</h3>
+              <p>{card.body}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap footer">
+      <div class="studio-seal">
+        <svg
+          width="28"
+          height="28"
+          viewBox="0 0 32 32"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <rect x="2" y="2" width="28" height="28" rx="7" stroke="#f59e0b" stroke-width="2" />
+          <path d="M8.5 21.5L13 10.5L16 17L19 10.5L23.5 21.5" stroke="#f3f4f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <div class="seal-copy">
+          <span class="seal-prefix">{t.footer.sealPrefix}</span>
+          <strong>{t.footer.sealStudio}</strong>
+        </div>
+      </div>
+      <p class="footer-meta">{t.footer.license}</p>
+    </footer>
+
+    <script is:inline>
+      document.querySelectorAll('.lang-btn').forEach((el) => {
+        el.addEventListener('click', () => {
+          const target = el.getAttribute('data-target-lang');
+          if (target) {
+            try {
+              localStorage.setItem('ab-lang', target);
+            } catch {}
+          }
+        });
+      });
+
+      document.querySelectorAll('.copy-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const cmd = btn.getAttribute('data-cmd') || '';
+          const copyText = btn.getAttribute('data-copy') || 'Copy';
+          const copiedText = btn.getAttribute('data-copied') || 'Copied';
+          try {
+            await navigator.clipboard.writeText(cmd);
+            btn.textContent = copiedText;
+            setTimeout(() => {
+              btn.textContent = copyText;
+            }, 1600);
+          } catch {}
+        });
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  :root {
+    --bg: #090a0d;
+    --surface: #111318;
+    --surface-muted: #0e1015;
+    --border: #1f232d;
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+    --accent: #f59e0b;
+    --accent-soft: rgba(245, 158, 11, 0.14);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.6;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+  }
+
+  .wrap {
+    width: min(960px, 100% - 2rem);
+    margin: 0 auto;
+  }
+
+  .topbar {
+    border-bottom: 1px solid var(--border);
+    background: rgba(9, 10, 13, 0.85);
+    backdrop-filter: blur(10px);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .topbar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.9rem 0;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--text);
+    font-weight: 600;
+    text-decoration: none;
+    letter-spacing: -0.01em;
+  }
+
+  .brand-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    background: var(--accent);
+  }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .nav-link {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+  }
+
+  .nav-link:hover {
+    color: var(--text);
+  }
+
+  .lang-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 0.25rem 0.65rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .lang-btn:hover {
+    border-color: var(--accent);
+  }
+
+  .hero {
+    padding: 4.5rem 0 2.5rem;
+  }
+
+  .eyebrow {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+  }
+
+  h1 {
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    margin: 1rem 0 0.75rem;
+  }
+
+  .tagline {
+    max-width: 65ch;
+    color: var(--muted);
+    font-size: 1.08rem;
+    margin: 0 0 1.4rem;
+  }
+
+  .pills {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.8rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .pills li {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: #d1d5db;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 0.3rem 0.65rem;
+    border-radius: 6px;
+  }
+
+  .cmd-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+  }
+
+  .cmd-box code {
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    color: var(--text);
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .copy-btn {
+    flex-shrink: 0;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: #1a1d26;
+    color: var(--text);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.35rem 0.75rem;
+    border-radius: 6px;
+  }
+
+  .copy-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .section {
+    padding: 2.5rem 0 0.5rem;
+  }
+
+  h2 {
+    font-size: 1.35rem;
+    letter-spacing: -0.02em;
+    margin: 0 0 1rem;
+  }
+
+  h3 {
+    font-size: 1rem;
+    margin: 0 0 0.4rem;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.2rem;
+  }
+
+  .card-muted {
+    background: var(--surface-muted);
+  }
+
+  .card-accent {
+    border-color: rgba(245, 158, 11, 0.35);
+  }
+
+  .card p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.93rem;
+  }
+
+  .card-kicker,
+  .step-num {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .kicker-accent,
+  .step-num {
+    color: var(--accent);
+  }
+
+  .cmd-table {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  .cmd-row {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) 1fr;
+    gap: 1rem;
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+  }
+
+  .cmd-row:last-child {
+    border-bottom: none;
+  }
+
+  .cmd-row code {
+    font-family: var(--mono);
+    font-size: 0.83rem;
+    color: #fcd34d;
+  }
+
+  .cmd-row span {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  @media (max-width: 680px) {
+    .cmd-row {
+      grid-template-columns: 1fr;
+      gap: 0.25rem;
+    }
+  }
+
+  .footer {
+    margin-top: 4rem;
+    padding: 2rem 0 3rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .studio-seal {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.45rem 0.85rem 0.45rem 0.55rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+
+  .seal-copy {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+  }
+
+  .seal-prefix {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  .seal-copy strong {
+    font-size: 0.92rem;
+    letter-spacing: -0.01em;
+  }
+
+  .footer-meta {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+</style>
