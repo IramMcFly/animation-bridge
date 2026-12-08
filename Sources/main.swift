@@ -12,15 +12,14 @@ struct AnimationBridgeCLI {
             if !output.isEmpty {
                 print(output)
             }
-            print("status = 0")
             exit(0)
         } catch let err as BridgeError {
             fputs("Error: \(err.message)\n", stderr)
-            print("status = \(err.statusCode)")
+            print("Failed: \(err.message), status = \(err.statusCode)")
             exit(1)
         } catch {
             fputs("Error: \(error.localizedDescription)\n", stderr)
-            print("status = -1")
+            print("Failed: \(error.localizedDescription), status = -1")
             exit(1)
         }
     }

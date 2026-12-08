@@ -76,7 +76,9 @@ PY
 
 echo "1. Install UXP v1.0.0..."
 OUT1="$("$BIN" --root "$ADOBE_ROOT" --install "$PKG_DIR/uxp-v1.ccx")"
-grep -q "status = 0" <<<"$OUT1"
+grep -q "Installation Successful" <<<"$OUT1"
+! grep -q "status = " <<<"$OUT1"
+grep -q '"$localPlugins/External/' "$ADOBE_ROOT/UXP/PluginsInfo/v1/premierepro.json"
 test -f "$ADOBE_ROOT/UXP/Plugins/External/com.misterhorse.uxptest_1.0.0/index.html"
 python3 - "$ADOBE_ROOT/UXP/PluginsInfo/v1/premierepro.json" <<'PY'
 import json, sys
@@ -92,7 +94,8 @@ PY
 
 echo "2. Upgrade UXP to v2.0.0 (wrapped folder)..."
 OUT2="$("$BIN" --root "$ADOBE_ROOT" --install "$PKG_DIR/uxp-v2.ccx")"
-grep -q "status = 0" <<<"$OUT2"
+grep -q "Installation Successful" <<<"$OUT2"
+! grep -q "status = " <<<"$OUT2"
 test ! -d "$ADOBE_ROOT/UXP/Plugins/External/com.misterhorse.uxptest_1.0.0"
 test -f "$ADOBE_ROOT/UXP/Plugins/External/com.misterhorse.uxptest_2.0.0/index.html"
 python3 - "$ADOBE_ROOT/UXP/PluginsInfo/v1/premierepro.json" <<'PY'
@@ -106,7 +109,8 @@ PY
 
 echo "3. Install multi-host UXP with --scope system..."
 OUT3="$("$BIN" --root "$ADOBE_ROOT" --scope system --install "$PKG_DIR/uxp-multi.ccx")"
-grep -q "status = 0" <<<"$OUT3"
+grep -q "Installation Successful" <<<"$OUT3"
+! grep -q "status = " <<<"$OUT3"
 python3 - "$ADOBE_ROOT/UXP/PluginsInfo/v1/premierepro.json" "$ADOBE_ROOT/UXP/PluginsInfo/v1/PS.json" <<'PY'
 import json, sys
 ppro = json.load(open(sys.argv[1]))["plugins"]
@@ -120,19 +124,21 @@ PY
 
 echo "4. Install CEP .zxp..."
 OUT4="$("$BIN" --root "$ADOBE_ROOT" --install "$PKG_DIR/cep-ext.zxp")"
-grep -q "status = 0" <<<"$OUT4"
+grep -q "Installation Successful" <<<"$OUT4"
+! grep -q "status = " <<<"$OUT4"
 test -f "$ADOBE_ROOT/CEP/extensions/com.test.cep/CSXS/manifest.xml"
 
 echo "5. List via --commands..."
 OUT5="$("$BIN" --root "$ADOBE_ROOT" --commands "--list all")"
-grep -q "status = 0" <<<"$OUT5"
+! grep -q "status = " <<<"$OUT5"
 grep -q "com.misterhorse.uxptest" <<<"$OUT5"
 grep -q "com.example.multi" <<<"$OUT5"
 grep -q "com.test.cep" <<<"$OUT5"
 
 echo "6. Remove UXP plugin by ID..."
 OUT6="$("$BIN" --root "$ADOBE_ROOT" --remove "com.misterhorse.uxptest")"
-grep -q "status = 0" <<<"$OUT6"
+grep -q "Removal Successful" <<<"$OUT6"
+! grep -q "status = " <<<"$OUT6"
 test ! -d "$ADOBE_ROOT/UXP/Plugins/External/com.misterhorse.uxptest_2.0.0"
 python3 - "$ADOBE_ROOT/UXP/PluginsInfo/v1/premierepro.json" <<'PY'
 import json, sys

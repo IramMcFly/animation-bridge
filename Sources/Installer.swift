@@ -120,9 +120,9 @@ enum Installer {
                 try upsertRegistry(at: registryFile, pluginId: id, entry: entry)
                 registeredFiles.append(jsonFile)
             }
-            return "Installed UXP \(name) (\(id) \(version)) -> \(targetDir.path) [\(registeredFiles.joined(separator: ", "))]"
+            return "Installing extension with file path = \(packagePath)\nInstallation Successful for extension with file path = \(packagePath)"
 
-        case let .cep(root, id, name, version):
+        case let .cep(root, id, _, _):
             let safeId = try sanitizeSegment(id)
             let cepDir = scope.adobeRoot.appendingPathComponent("CEP/extensions", isDirectory: true)
             let targetDir = cepDir.appendingPathComponent(safeId, isDirectory: true)
@@ -133,7 +133,7 @@ enum Installer {
             }
             try fm.moveItem(at: root, to: targetDir)
             try applyReadablePermissions(at: targetDir)
-            return "Installed CEP \(name) (\(id) \(version)) -> \(targetDir.path)"
+            return "Installing extension with file path = \(packagePath)\nInstallation Successful for extension with file path = \(packagePath)"
         }
     }
 
@@ -209,7 +209,7 @@ enum Installer {
         guard removedCount > 0 else {
             throw BridgeError(statusCode: -406, "Plugin not found: \(resolvedTarget)")
         }
-        return "Removed \(resolvedTarget)"
+        return "Removal Successful for extension = \(resolvedTarget)"
     }
 
     static func list(filterHost: String?, scopeOverride: Scope?) -> [InstalledPlugin] {
@@ -609,7 +609,7 @@ enum Installer {
     }
 
     private static func writeJSONAtomically(_ object: [String: Any], to url: URL) throws {
-        let data = try JSONSerialization.data(withJSONObject: object, options: [.prettyPrinted, .sortedKeys])
+        let data = try JSONSerialization.data(withJSONObject: object, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
         let tmp = url.deletingLastPathComponent().appendingPathComponent(".\(url.lastPathComponent).tmp.\(UUID().uuidString)")
         try data.write(to: tmp, options: .atomic)
         try fm.setAttributes([.posixPermissions: 0o644], ofItemAtPath: tmp.path)
