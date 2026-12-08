@@ -33,7 +33,7 @@ xcode-select --install
 Clone and run the installer:
 
 ```bash
-git clone <your-repo-url> animation-bridge
+git clone https://github.com/IramMcFly/animation-bridge.git animation-bridge
 cd animation-bridge
 ./install.sh
 ```

@@ -75,7 +75,7 @@ export const copy: Record<Locale, SiteCopy> = {
       lead:
         'Third-party installers like Mister Horse Product Manager rely on Adobe’s UnifiedPluginInstallerAgent (UPIA) to unpack .ccx files. When Creative Cloud is missing or incompatible, updates stall on old CEP builds. Animation Bridge fills that single path with a compiled Swift binary.',
       specs: 'Swift arm64 · 207 KB · macOS · UXP (.ccx) & CEP (.zxp)',
-      installCmd: 'git clone <repo-url> animation-bridge && cd animation-bridge && ./install.sh',
+      installCmd: 'git clone https://github.com/IramMcFly/animation-bridge.git animation-bridge && cd animation-bridge && ./install.sh',
       copyLabel: 'Copy',
       copiedLabel: 'Copied',
       imageAlt: 'Daylight video editing desk with MacBook Pro displaying a multi-track Premiere-style timeline and motion presets',
@@ -180,7 +180,7 @@ export const copy: Record<Locale, SiteCopy> = {
       lead:
         'Gestores como Mister Horse Product Manager dependen de UnifiedPluginInstallerAgent (UPIA) de Adobe para descomprimir paquetes .ccx. Cuando Creative Cloud falta o es incompatible, las actualizaciones quedan atoradas en versiones CEP antiguas. Animation Bridge ocupa esa ruta exacta con un binario nativo en Swift.',
       specs: 'Swift arm64 · 207 KB · macOS · UXP (.ccx) y CEP (.zxp)',
-      installCmd: 'git clone <repo-url> animation-bridge && cd animation-bridge && ./install.sh',
+      installCmd: 'git clone https://github.com/IramMcFly/animation-bridge.git animation-bridge && cd animation-bridge && ./install.sh',
       copyLabel: 'Copiar',
       copiedLabel: 'Copiado',
       imageAlt: 'Escritorio de edición con luz de día y MacBook Pro mostrando timeline multipista estilo Premiere Pro y presets de movimiento',
