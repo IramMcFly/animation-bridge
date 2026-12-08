@@ -1,0 +1,20 @@
+# Animation Bridge
+
+> Native macOS `UnifiedPluginInstallerAgent` (UPIA) shim and `.ccx`/`.zxp` unpacker. Install it once and forget it — Mister Horse Product Manager handles everything afterward without Adobe Creative Cloud Desktop.
+
+- Install command (macOS, zero prerequisites): `curl -fsSL https://raw.githubusercontent.com/IramMcFly/animation-bridge/main/install.sh | bash`
+- Verify install: `animation-bridge bridge status`
+- User action after install: Open Mister Horse Product Manager -> click Install/Update -> open Premiere Pro. End users never run `animation-bridge` manually.
+
+## Documentation & Agent Guides
+
+- [AGENTS.md](https://github.com/IramMcFly/animation-bridge/blob/main/AGENTS.md): Step-by-step instructions for AI coding agents to install, verify, and troubleshoot Animation Bridge
+- [README.md](https://github.com/IramMcFly/animation-bridge/blob/main/README.md): Project overview, how it works, safety checks, and optional manual CLI reference
+- [install.sh](https://raw.githubusercontent.com/IramMcFly/animation-bridge/main/install.sh): Verified Universal Binary (`arm64` + `x86_64`) installer script
+- [Releases](https://github.com/IramMcFly/animation-bridge/releases): Prebuilt macOS Universal Binary tarballs and `SHA256SUMS.txt`
+
+## Source Code
+
+- [Sources/Installer.swift](https://github.com/IramMcFly/animation-bridge/blob/main/Sources/Installer.swift): Zip-slip and symlink-escape safe extractor, UXP `PluginsInfo/v1/*.json` updater, CEP installer, and UPIA bundle manager
+- [Sources/main.swift](https://github.com/IramMcFly/animation-bridge/blob/main/Sources/main.swift): Adobe UPIA-compatible CLI entrypoint and logger (`~/Library/Logs/AnimationBridge/bridge.log`)
+- [Tests/run_tests.sh](https://github.com/IramMcFly/animation-bridge/blob/main/Tests/run_tests.sh): Automated end-to-end test suite

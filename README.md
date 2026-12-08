@@ -1,80 +1,59 @@
 <h1 align="center">Animation Bridge</h1>
 
 <p align="center">
-  <em>No Creative Cloud. One native binary. Your plugins install.</em>
+  <em>Install it once. Forget it. Mister Horse handles everything else.</em>
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/platform-macOS%20(Apple%20Silicon%20%26%20Intel)-111111?style=flat-square" alt="macOS">
   <img src="https://img.shields.io/badge/swift-zero%20dependencies-111111?style=flat-square" alt="Swift zero dependencies">
   <img src="https://img.shields.io/badge/packages-.ccx%20(UXP)%20%2B%20.zxp%20(CEP)-111111?style=flat-square" alt="CCX and ZXP">
+  <img src="https://img.shields.io/badge/AI%20agents-AGENTS.md%20%2B%20llms.txt-111111?style=flat-square" alt="AI agent ready">
   <img src="https://img.shields.io/badge/license-MIT-111111?style=flat-square" alt="MIT license">
 </p>
 
 ---
 
-Third-party plugin managers—like **Mister Horse Product Manager**—do not unpack `.ccx` UXP packages themselves. They shell out to Adobe's `UnifiedPluginInstallerAgent` (UPIA), which only ships inside Adobe Creative Cloud Desktop. When Creative Cloud is missing, broken, or incompatible with your Mac, plugin updates fail and Premiere Pro stays stuck on legacy CEP builds.
+**You never use Animation Bridge yourself.** You install it once on your Mac, and **Mister Horse Product Manager** uses it automatically in the background whenever you install or update **Premiere Composer / Animation Composer**—without needing Adobe Creative Cloud Desktop.
 
-**Animation Bridge** replaces that missing link with a ~200 KB native Swift `.app` shim and CLI. Zero runtimes. Zero Creative Cloud bloat.
-
-**Before:** Creative Cloud Desktop required just to unzip a `.ccx` and write one JSON entry.  
-**After:** One compiled Swift binary handles UPIA calls transparently and installs any `.ccx` or `.zxp` package.
+**Before:** Mister Horse fails or gets stuck on old CEP builds because Creative Cloud's `UnifiedPluginInstallerAgent` (UPIA) is missing or incompatible.  
+**After:** One ~200 KB native Swift binary sits in Adobe's UPIA slot. Mister Horse installs and updates normally, and Premiere Pro loads the latest UXP plugin.
 
 ---
 
-## Quick Install (macOS)
+## Install (2 easy ways)
 
-Zero prerequisites (`git` and Xcode Command Line Tools are not required). Downloads the verified Universal Binary (`arm64` + `x86_64`) from [GitHub Releases](https://github.com/IramMcFly/animation-bridge/releases):
+### Option A — Let your AI agent do everything
+
+Copy this prompt into **Antigravity, Claude Code, Cursor, Codex, Gemini CLI, or Windsurf**:
+
+> Install https://github.com/IramMcFly/animation-bridge on my Mac so Mister Horse Product Manager can install Premiere Composer without Creative Cloud.
+
+This repository ships [`AGENTS.md`](AGENTS.md) and [`llms.txt`](llms.txt), so any AI agent immediately knows how to install, verify, and troubleshoot the setup for you.
+
+### Option B — One line in Terminal (zero prerequisites)
+
+No `git` or Xcode tools needed. Downloads the verified Universal Binary (`arm64` + `x86_64`) from [GitHub Releases](https://github.com/IramMcFly/animation-bridge/releases), checks `SHA256SUMS.txt`, and installs the shim:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/IramMcFly/animation-bridge/main/install.sh | bash
 ```
 
-<details>
-<summary>Build from source &amp; clean uninstall</summary>
-
-Requires Xcode Command Line Tools (`xcode-select --install`):
-
-```bash
-git clone https://github.com/IramMcFly/animation-bridge.git animation-bridge
-cd animation-bridge
-./install.sh
-```
-
-Or manually:
-
-```bash
-make build
-make test
-sudo ./build/animation-bridge bridge install
-animation-bridge bridge status
-```
-
-To remove the shim (only deletes if `CFBundleIdentifier` matches `com.animationbridge.upia`):
-
-```bash
-sudo make uninstall
-```
-
-</details>
-
 ---
 
-## Publishing a Release
+## What you do next (that's it)
 
-GitHub Actions ([`.github/workflows/release.yml`](.github/workflows/release.yml)) automatically builds the `arm64` + `x86_64` Universal Binary, runs all 8 tests, and attaches `animation-bridge-macos-universal.tar.gz` + `SHA256SUMS.txt` whenever you push a version tag:
+1. Open **Mister Horse Product Manager** and click **Install** or **Update** on Premiere Composer / Animation Composer.
+2. Open **Premiere Pro** and use your plugins normally.
 
-```bash
-git tag -a v1.0.1 -m "Release v1.0.1"
-git push origin v1.0.1
-```
+You do not need to open Terminal or run `animation-bridge` again.
 
 ---
 
 ## How It Works
 
 ```text
-Mister Horse Product Manager / CLI
+Mister Horse Product Manager (automatic background call)
         │
         ▼
 /Library/Application Support/Adobe/Adobe Desktop Common/RemoteComponents/UPI/
@@ -91,43 +70,9 @@ Mister Horse Product Manager / CLI
               └─► <AdobeRoot>/CEP/extensions/<bundleId>
 ```
 
-### Key Details
-
 - **Drop-in UPIA contract:** Matches Adobe's CLI flags (`--install`, `--remove`, `--list`, `--commands`) and stdout expectations (`Installation Successful ...` / `Removal Successful ...` with no `status =` line on success; `status = -406` when removing a missing plugin).
 - **Clean upgrades:** Installing a newer UXP version removes prior `<id>_*` folders in `Plugins/External` and replaces the plugin's entry in `PluginsInfo/v1/<host>.json`.
 - **Scopes:** Targets `~/Library/Application Support/Adobe` (`$localPlugins`) for normal user invocations, or `/Library/Application Support/Adobe` (`$systemPlugins`) when running as root or with `--scope system`.
-
----
-
-## CLI Reference
-
-| Command | Purpose |
-|---------|---------|
-| `animation-bridge --install <pkg.ccx\|pkg.zxp>` | Unpack and register a UXP or CEP plugin |
-| `animation-bridge --remove <id\|name\|pkg>` | Uninstall plugin files and registry entries |
-| `animation-bridge --list [all\|<host>]` | List installed UXP and CEP plugins |
-| `animation-bridge --commands "<args>"` | Execute quoted UPIA subcommand string |
-| `animation-bridge bridge install` | Install UPIA `.app` shim and `/usr/local/bin` link |
-| `animation-bridge bridge uninstall` | Remove Animation Bridge shim safely |
-| `animation-bridge bridge status` | Print shim state, symlink, and plugin counts |
-
-### Flags
-
-| Flag | Effect |
-|------|--------|
-| `--scope user\|system` | Force `$localPlugins` (`~/Library/...`) or `$systemPlugins` (`/Library/...`) |
-| `--root <dir>` | Override Adobe base directory (used by self-tests) |
-
-### Supported UXP Host Mappings
-
-| Manifest `host.app` | Registry JSON |
-|---------------------|---------------|
-| `premierepro`, `ppro`, `pr`, `premiere` | `premierepro.json` |
-| `ps`, `phsp`, `photoshop` | `PS.json` |
-| `aeft`, `ae`, `aftereffects` | `aftereffects.json` |
-| `id`, `idsn`, `indesign` | `ID.json` |
-| `ilst`, `illustrator` | `ILST.json` |
-| `xd` | `XD.json` |
 
 ---
 
@@ -142,6 +87,49 @@ Mister Horse Product Manager / CLI
 
 ## Troubleshooting
 
-- **Check invocation logs:** Every call is logged best-effort to `~/Library/Logs/AnimationBridge/bridge.log`.
-- **Verify shim & plugins:** Run `animation-bridge bridge status` and `animation-bridge --list all`.
-- **Plugin does not appear in Premiere Pro:** Enable **Developer Mode** in Premiere Pro (`Settings > Plugins > Enable Developer Mode`) if an unsigned sideloaded `.ccx` plugin is blocked by host signature policy.
+- **Verify the bridge is active:** `animation-bridge bridge status`
+- **Check invocation logs:** Every background call from Mister Horse is logged to `~/Library/Logs/AnimationBridge/bridge.log`.
+- **Plugin installed but hidden in Premiere Pro:** Enable **Developer Mode** in Premiere Pro (`Settings > Plugins > Enable Developer Mode`) if an unsigned sideloaded `.ccx` plugin is blocked by host signature policy.
+
+---
+
+<details>
+<summary>Optional: Manual CLI (only if you want to install other .ccx / .zxp plugins yourself)</summary>
+
+You **do not** need these commands for Mister Horse. They exist if you want to sideload third-party `.ccx` or `.zxp` plugins directly:
+
+| Command | Purpose |
+|---------|---------|
+| `animation-bridge --install <pkg.ccx\|pkg.zxp>` | Unpack and register a UXP or CEP plugin |
+| `animation-bridge --remove <id\|name\|pkg>` | Uninstall plugin files and registry entries |
+| `animation-bridge --list [all\|<host>]` | List installed UXP and CEP plugins |
+| `animation-bridge --commands "<args>"` | Execute quoted UPIA subcommand string |
+| `animation-bridge bridge status` | Print shim state, symlink, and plugin counts |
+| `sudo animation-bridge bridge uninstall` | Remove Animation Bridge shim safely |
+
+Options: `--scope user|system` and `--root <dir>`.
+
+Supported UXP hosts (`manifest.json` `host.app` -> `PluginsInfo/v1/*.json`): `premierepro`/`ppro`/`pr` -> `premierepro.json`, `ps`/`phsp` -> `PS.json`, `aeft`/`ae` -> `aftereffects.json`, `id`/`idsn` -> `ID.json`, `ilst` -> `ILST.json`, `xd` -> `XD.json`.
+
+</details>
+
+<details>
+<summary>For maintainers: Build from source &amp; publish a GitHub Release</summary>
+
+Build locally (requires Xcode Command Line Tools):
+
+```bash
+git clone https://github.com/IramMcFly/animation-bridge.git animation-bridge
+cd animation-bridge
+make build && make test
+sudo ./build/animation-bridge bridge install
+```
+
+Publish a new Universal Binary (`arm64` + `x86_64`) release via [`.github/workflows/release.yml`](.github/workflows/release.yml):
+
+```bash
+git tag -a v1.0.1 -m "Release v1.0.1"
+git push origin v1.0.1
+```
+
+</details>
