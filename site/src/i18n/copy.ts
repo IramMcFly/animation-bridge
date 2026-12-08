@@ -1,5 +1,8 @@
 export type Locale = 'en' | 'es';
 
+export const REPO_URL = 'https://github.com/IramMcFly/animation-bridge';
+export const SOURCE_URL = 'https://github.com/IramMcFly/animation-bridge/blob/main/Sources/Installer.swift';
+
 export interface SiteCopy {
   meta: {
     title: string;
@@ -9,6 +12,7 @@ export interface SiteCopy {
     how: string;
     install: string;
     cli: string;
+    github: string;
     switchLabel: string;
     switchHref: string;
     switchTarget: Locale;
@@ -20,6 +24,8 @@ export interface SiteCopy {
     installCmd: string;
     copyLabel: string;
     copiedLabel: string;
+    githubCta: string;
+    sourceCta: string;
     imageAlt: string;
     imageCaption: string;
   };
@@ -51,6 +57,7 @@ export interface SiteCopy {
   footer: {
     sealPrefix: string;
     sealStudio: string;
+    repoLabel: string;
     colophon: string;
   };
 }
@@ -66,6 +73,7 @@ export const copy: Record<Locale, SiteCopy> = {
       how: 'Architecture',
       install: 'Install',
       cli: 'CLI',
+      github: 'GitHub',
       switchLabel: 'ES',
       switchHref: '/es/',
       switchTarget: 'es',
@@ -78,6 +86,8 @@ export const copy: Record<Locale, SiteCopy> = {
       installCmd: 'git clone https://github.com/IramMcFly/animation-bridge.git animation-bridge && cd animation-bridge && ./install.sh',
       copyLabel: 'Copy',
       copiedLabel: 'Copied',
+      githubCta: 'Open on GitHub',
+      sourceCta: 'Inspect Swift source',
       imageAlt: 'Daylight video editing desk with MacBook Pro displaying a multi-track Premiere-style timeline and motion presets',
       imageCaption: 'Fig. 01 — Premiere Pro 2026 loads UXP plugins directly from PluginsInfo/v1/premierepro.json.',
     },
@@ -158,6 +168,7 @@ export const copy: Record<Locale, SiteCopy> = {
     footer: {
       sealPrefix: 'Published by',
       sealStudio: 'iram McFly Studios',
+      repoLabel: 'View repository on GitHub',
       colophon: 'MIT License · Invocation log: ~/Library/Logs/AnimationBridge/bridge.log',
     },
   },
@@ -171,6 +182,7 @@ export const copy: Record<Locale, SiteCopy> = {
       how: 'Arquitectura',
       install: 'Instalar',
       cli: 'CLI',
+      github: 'GitHub',
       switchLabel: 'EN',
       switchHref: '/',
       switchTarget: 'en',
@@ -183,6 +195,8 @@ export const copy: Record<Locale, SiteCopy> = {
       installCmd: 'git clone https://github.com/IramMcFly/animation-bridge.git animation-bridge && cd animation-bridge && ./install.sh',
       copyLabel: 'Copiar',
       copiedLabel: 'Copiado',
+      githubCta: 'Abrir en GitHub',
+      sourceCta: 'Revisar código Swift',
       imageAlt: 'Escritorio de edición con luz de día y MacBook Pro mostrando timeline multipista estilo Premiere Pro y presets de movimiento',
       imageCaption: 'Fig. 01 — Premiere Pro 2026 carga plugins UXP directo desde PluginsInfo/v1/premierepro.json.',
     },
@@ -263,6 +277,7 @@ export const copy: Record<Locale, SiteCopy> = {
     footer: {
       sealPrefix: 'Publicado por',
       sealStudio: 'iram McFly Studios',
+      repoLabel: 'Ver repositorio en GitHub',
       colophon: 'Licencia MIT · Log de llamadas: ~/Library/Logs/AnimationBridge/bridge.log',
     },
   },
